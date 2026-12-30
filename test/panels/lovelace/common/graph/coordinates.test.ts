@@ -351,3 +351,55 @@ describe("coordinatesMinimalResponseCompressedState", () => {
     }
   });
 });
+
+// 120 high, so with the 10% padding on both ends a range fills 100 of it
+describe("minimum Y range", () => {
+  const drawY = (
+    values: number[],
+    limits: { minY?: number; maxY?: number; minRangeY?: number }
+  ) =>
+    plainCoordinates(
+      values.map((value, index): [number, number] => [index, value]),
+      100,
+      120,
+      50,
+      limits
+    )
+      .points.slice(0, values.length)
+      .map(([, y]) => y);
+
+  const expectY = (actual: number[], expected: number[]) => {
+    expect(actual).toHaveLength(expected.length);
+    actual.forEach((y, index) => expect(y).toBeCloseTo(expected[index]));
+  };
+
+  it("centers values that vary less than the range", () => {
+    // 65 to 75
+    expectY(drawY([69, 71], { minRangeY: 10 }), [70, 50]);
+  });
+
+  it("centers a constant value", () => {
+    expectY(drawY([70, 70], { minRangeY: 10 }), [60, 60]);
+  });
+
+  it("leaves values that vary more than the range alone", () => {
+    expect(drawY([60, 80], { minRangeY: 10 })).toEqual(drawY([60, 80], {}));
+  });
+
+  it("grows away from a limit that is set", () => {
+    // 60 to 70, and 70 to 80
+    expectY(drawY([61, 62], { minY: 60, minRangeY: 10 }), [100, 90]);
+    expectY(drawY([78, 79], { maxY: 80, minRangeY: 10 }), [30, 20]);
+  });
+
+  it("widens around limits that are closer than the range", () => {
+    // 65 to 75
+    expectY(drawY([69, 71], { minY: 69, maxY: 71, minRangeY: 10 }), [70, 50]);
+  });
+
+  it("does not cross zero when the values do not", () => {
+    // 0 to 10, and -10 to 0
+    expectY(drawY([1, 2], { minRangeY: 10 }), [100, 90]);
+    expectY(drawY([-2, -1], { minRangeY: 10 }), [30, 20]);
+  });
+});

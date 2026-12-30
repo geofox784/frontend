@@ -38,6 +38,10 @@ const SCHEMA = [
       },
     ],
   },
+  {
+    name: "min_range",
+    selector: { number: { min: 0, mode: "box", step: "any" } },
+  },
 ] as const satisfies HaFormSchema[];
 
 @customElement("hui-trend-graph-card-feature-editor")

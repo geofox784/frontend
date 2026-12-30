@@ -185,6 +185,7 @@ class HuiHistoryChartCardFeature
     const yLimits = {
       minY: this._config?.limits?.min,
       maxY: this._config?.limits?.max,
+      minRangeY: this._config?.min_range,
     };
 
     // History not loaded yet: show the loading state based on the current state.

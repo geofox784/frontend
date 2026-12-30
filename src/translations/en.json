@@ -14968,11 +14968,17 @@
               "trend-graph": {
                 "label": "Trend graph",
                 "detail": "Show more detail",
+                "min_range": "Minimum range",
+                "min_range_helper": "The graph never zooms in closer than this, so small changes stay small.",
                 "data": {
                   "hours_to_show": "[%key:ui::panel::lovelace::editor::card::generic::hours_to_show%]",
                   "detail": "[%key:ui::panel::lovelace::editor::features::types::trend-graph::detail%]",
                   "min": "[%key:ui::panel::lovelace::editor::card::sensor::limit_min%]",
-                  "max": "[%key:ui::panel::lovelace::editor::card::sensor::limit_max%]"
+                  "max": "[%key:ui::panel::lovelace::editor::card::sensor::limit_max%]",
+                  "min_range": "[%key:ui::panel::lovelace::editor::features::types::trend-graph::min_range%]"
+                },
+                "data_description": {
+                  "min_range": "[%key:ui::panel::lovelace::editor::features::types::trend-graph::min_range_helper%]"
                 }
               },
               "temperature-forecast": {

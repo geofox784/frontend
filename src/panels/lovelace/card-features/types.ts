@@ -317,6 +317,7 @@ export interface TrendGraphCardFeatureConfig {
     min?: number;
     max?: number;
   };
+  min_range?: number;
 }
 
 export type ForecastResolution = "daily" | "twice_daily" | "hourly";

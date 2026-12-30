@@ -6,6 +6,15 @@ export interface GraphSize {
   height: number;
 }
 
+export interface GraphLimits {
+  minX?: number;
+  maxX?: number;
+  minY?: number;
+  maxY?: number;
+  /** Smallest range the Y axis covers, so small changes stay small */
+  minRangeY?: number;
+}
+
 export const scaleCoordinates = (
   coordinates: number[][],
   from: GraphSize,
@@ -19,11 +28,42 @@ export const scaleCoordinates = (
   return coordinates.map(([x, y]) => [x * scaleX, y * scaleY]);
 };
 
+// Widens the Y axis to the smallest range it may cover, around the middle of
+// the values. An end set by a limit stays where it is when the other end can
+// move, and the axis doesn't cross zero when the values don't.
+const widenRangeY = (
+  minY: number,
+  maxY: number,
+  limits?: GraphLimits
+): [number, number] => {
+  const minRangeY = limits?.minRangeY;
+  if (!minRangeY || maxY - minY >= minRangeY) {
+    return [minY, maxY];
+  }
+  const minFixed = limits.minY !== undefined && minY === limits.minY;
+  const maxFixed = limits.maxY !== undefined && maxY === limits.maxY;
+  if (minFixed && !maxFixed) {
+    return [minY, minY + minRangeY];
+  }
+  if (maxFixed && !minFixed) {
+    return [maxY - minRangeY, maxY];
+  }
+  const lower = (minY + maxY - minRangeY) / 2;
+  const upper = lower + minRangeY;
+  if (minY >= 0 && lower < 0) {
+    return [0, minRangeY];
+  }
+  if (maxY <= 0 && upper > 0) {
+    return [-minRangeY, 0];
+  }
+  return [lower, upper];
+};
+
 const calcPoints = (
   history: [number, number][],
   width: number,
   height: number,
-  limits?: { minX?: number; maxX?: number; minY?: number; maxY?: number }
+  limits?: GraphLimits
 ) => {
   // handling empty history (for example unavailable for long time)
   if (history.length === 0) {
@@ -42,6 +82,7 @@ const calcPoints = (
       maxY = stateValue;
     }
   });
+  [minY, maxY] = widenRangeY(minY, maxY, limits);
   const rangeY = maxY - minY || minY * 0.1;
   // add top and bottom margins to prevent cropping
   maxY += rangeY * 0.1;
@@ -73,7 +114,7 @@ export const coordinates = (
   width: number,
   height: number,
   maxDetails: number,
-  limits?: { minX?: number; maxX?: number; minY?: number; maxY?: number },
+  limits?: GraphLimits,
   useMean = false
 ) => {
   history = history.filter((item) => !Number.isNaN(item[1]));
@@ -240,7 +281,7 @@ export const coordinatesMinimalResponseCompressedState = (
   width: number,
   height: number,
   maxDetails: number,
-  limits?: { minX?: number; maxX?: number; minY?: number; maxY?: number },
+  limits?: GraphLimits,
   useMean = false
 ) => {
   if (!history?.length) {
